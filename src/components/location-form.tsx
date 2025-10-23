@@ -26,7 +26,7 @@ export default function LocationForm({ formControl }: LocationFormProps) {
           Coverage Area Locations
         </CardTitle>
         <CardDescription>
-          Enter 1 to 3 locations as "lat, long" or addresses.
+          Enter 1 to 3 locations as "lat, long".
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
