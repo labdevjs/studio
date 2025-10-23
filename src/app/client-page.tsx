@@ -20,13 +20,17 @@ import MapDisplay from '@/components/map-display';
 import AiOptimizerCard from '@/components/ai-optimizer-card';
 import { useToast } from '@/hooks/use-toast';
 import { Map as MapIcon } from 'lucide-react';
-import { APIProvider } from '@vis.gl/react-google-maps';
+import dynamic from 'next/dynamic';
+
+const DynamicMapDisplay = dynamic(() => import('@/components/map-display'), {
+  ssr: false
+});
+
 
 export function ClientPage() {
   const [results, setResults] = useState<{ area: number; drones: number } | null>(null);
   const [locationsCoords, setLocationsCoords] = useState<Coordinates[]>([]);
   const { toast } = useToast();
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   const form = useForm<CalculatorFormValues>({
     resolver: zodResolver(CalculatorSchema),
@@ -67,44 +71,31 @@ export function ClientPage() {
     });
   }
   
-  if (!apiKey) {
-    return (
-      <div className="container mx-auto p-4 md:p-8 text-center">
-        <div className="bg-destructive/10 border border-destructive/20 text-destructive p-4 rounded-md">
-          <h2 className="font-headline text-lg font-bold">Configuration Error</h2>
-          <p>Google Maps API key is missing. Please add `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` to your environment variables.</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <APIProvider apiKey={apiKey}>
-      <div className="container mx-auto p-4 md:p-8">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-              <div className="lg:col-span-1 space-y-6">
-                <LocationForm formControl={form.control} />
-                <ParametersForm formControl={form.control} />
-                <Button type="submit" className="w-full font-bold">
-                  <MapIcon className="mr-2 h-4 w-4" />
-                  Calculate Coverage
-                </Button>
-                <Separator />
-                <AiOptimizerCard 
-                  defaultDroneCoverage={form.getValues('droneCoverage')} 
-                  defaultOverlapFactor={form.getValues('overlap')}
-                />
-              </div>
-              <div className="lg:col-span-2 space-y-8 sticky top-20">
-                <MapDisplay locations={locationsCoords} />
-                <ResultsCard results={results} />
-              </div>
+    <div className="container mx-auto p-4 md:p-8">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            <div className="lg:col-span-1 space-y-6">
+              <LocationForm formControl={form.control} />
+              <ParametersForm formControl={form.control} />
+              <Button type="submit" className="w-full font-bold">
+                <MapIcon className="mr-2 h-4 w-4" />
+                Calculate Coverage
+              </Button>
+              <Separator />
+              <AiOptimizerCard 
+                defaultDroneCoverage={form.getValues('droneCoverage')} 
+                defaultOverlapFactor={form.getValues('overlap')}
+              />
             </div>
-          </form>
-        </Form>
-      </div>
-    </APIProvider>
+            <div className="lg:col-span-2 space-y-8 sticky top-20">
+              <DynamicMapDisplay locations={locationsCoords} />
+              <ResultsCard results={results} />
+            </div>
+          </div>
+        </form>
+      </Form>
+    </div>
   );
 }
