@@ -31,6 +31,7 @@ export function ClientPage() {
       locations: [
         { value: '37.7749, -122.4194' },
         { value: '37.7850, -122.4010' },
+        { value: '37.7699, -122.4334' },
       ],
       droneCoverage: 100,
       overlap: 1.2,
