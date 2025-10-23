@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormStatus } from 'react-dom';
-import { useActionState, useEffect, useRef } from 'react';
+import { useFormStatus, useFormState as useActionState } from 'react-dom';
+import { useEffect, useRef } from 'react';
 import { generateOptimalPath, FormState } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -72,7 +72,7 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div action={dispatch} className="space-y-4">
+        <form ref={formRef} action={dispatch} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="mapImage">Map Image (with obstacles)</Label>
             <div className="relative">
@@ -100,7 +100,7 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
               <AlertDescription>{state.errors._form[0]}</AlertDescription>
             </Alert>
           )}
-        </div>
+        </form>
 
         {state.data && (
           <div className="mt-6 space-y-4">
