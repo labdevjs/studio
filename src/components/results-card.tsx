@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileDown, Star, Drone } from 'lucide-react';
+import { FileDown, Star, Send } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { Skeleton } from './ui/skeleton';
 
@@ -64,7 +64,7 @@ export default function ResultsCard({ results }: ResultsCardProps) {
             <div className="p-4 bg-muted/50 rounded-lg">
               <p className="text-sm text-muted-foreground">Estimated Drones</p>
               <p className="text-3xl font-bold font-headline flex items-center justify-center gap-2">
-                <Drone className="h-7 w-7" />
+                <Send className="h-7 w-7" />
                 {results.drones}
               </p>
             </div>

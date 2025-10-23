@@ -10,6 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Bot, LoaderCircle, Terminal, Upload } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
 
 interface AiOptimizerCardProps {
   defaultDroneCoverage: number;
@@ -119,6 +120,3 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
     </Card>
   );
 }
-
-// Add Separator to dependencies to avoid missing import errors
-import { Separator } from '@/components/ui/separator';
