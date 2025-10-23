@@ -90,9 +90,23 @@ export function ClientPage() {
     });
   }
 
-  // Helper function to generate random coordinates for drones within the bounding box of the locations
+  // Helper function to check if a point is inside a polygon using the ray-casting algorithm
+  function isPointInPolygon(point: Coordinates, polygon: Coordinates[]): boolean {
+    let isInside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const xi = polygon[i].lat, yi = polygon[i].lng;
+      const xj = polygon[j].lat, yj = polygon[j].lng;
+  
+      const intersect = ((yi > point.lng) !== (yj > point.lng))
+          && (point.lat < (xj - xi) * (point.lng - yi) / (yj - yi) + xi);
+      if (intersect) isInside = !isInside;
+    }
+    return isInside;
+  }
+
+  // Helper function to generate random coordinates for drones within the polygon
   function generateDroneCoordinates(locations: Coordinates[], count: number): Coordinates[] {
-    if (locations.length === 0) return [];
+    if (locations.length < 3) return []; // Cannot form a polygon with less than 3 points
 
     const latitudes = locations.map(l => l.lat);
     const longitudes = locations.map(l => l.lng);
@@ -102,11 +116,16 @@ export function ClientPage() {
     const maxLng = Math.max(...longitudes);
 
     const drones: Coordinates[] = [];
-    for (let i = 0; i < count; i++) {
-      drones.push({
-        lat: minLat + Math.random() * (maxLat - minLat),
-        lng: minLng + Math.random() * (maxLng - minLng),
-      });
+    let attempts = 0;
+    while (drones.length < count && attempts < 1000) { // Limit attempts to prevent infinite loops
+      const randomLat = minLat + Math.random() * (maxLat - minLat);
+      const randomLng = minLng + Math.random() * (maxLng - minLng);
+      const randomPoint = { lat: randomLat, lng: randomLng };
+      
+      if (isPointInPolygon(randomPoint, locations)) {
+        drones.push(randomPoint);
+      }
+      attempts++;
     }
     return drones;
   }
