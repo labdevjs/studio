@@ -16,7 +16,6 @@ import { Separator } from '@/components/ui/separator';
 import LocationForm from '@/components/location-form';
 import ParametersForm from '@/components/parameters-form';
 import ResultsCard from '@/components/results-card';
-import MapDisplay from '@/components/map-display';
 import AiOptimizerCard from '@/components/ai-optimizer-card';
 import { useToast } from '@/hooks/use-toast';
 import { Map as MapIcon } from 'lucide-react';
@@ -73,29 +72,29 @@ export function ClientPage() {
   
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            <div className="lg:col-span-1 space-y-6">
-              <LocationForm formControl={form.control} />
-              <ParametersForm formControl={form.control} />
-              <Button type="submit" className="w-full font-bold">
-                <MapIcon className="mr-2 h-4 w-4" />
-                Calculate Coverage
-              </Button>
-              <Separator />
-              <AiOptimizerCard 
-                defaultDroneCoverage={form.getValues('droneCoverage')} 
-                defaultOverlapFactor={form.getValues('overlap')}
-              />
-            </div>
-            <div className="lg:col-span-2 space-y-8 sticky top-20">
-              <DynamicMapDisplay locations={locationsCoords} />
-              <ResultsCard results={results} />
-            </div>
-          </div>
-        </form>
-      </Form>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div className="lg:col-span-1 space-y-6">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <LocationForm formControl={form.control} />
+                <ParametersForm formControl={form.control} />
+                <Button type="submit" className="w-full font-bold">
+                  <MapIcon className="mr-2 h-4 w-4" />
+                  Calculate Coverage
+                </Button>
+              </form>
+            </Form>
+          <Separator />
+          <AiOptimizerCard 
+            defaultDroneCoverage={form.getValues('droneCoverage')} 
+            defaultOverlapFactor={form.getValues('overlap')}
+          />
+        </div>
+        <div className="lg:col-span-2 space-y-8 sticky top-20">
+          <DynamicMapDisplay locations={locationsCoords} />
+          <ResultsCard results={results} />
+        </div>
+      </div>
     </div>
   );
 }
