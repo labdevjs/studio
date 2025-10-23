@@ -28,7 +28,11 @@ export function ClientPage() {
   const form = useForm<CalculatorFormValues>({
     resolver: zodResolver(CalculatorSchema),
     defaultValues: {
-      locations: [{ value: '40.7128, -74.0060' }, { value: '34.0522, -118.2437' }],
+      locations: [
+        { value: '40.7128, -74.0060' },
+        { value: '34.0522, -118.2437' },
+        { value: '41.8781, -87.6298' },
+      ],
       droneCoverage: 100,
       overlap: 1.2,
     },
@@ -40,6 +44,12 @@ export function ClientPage() {
       if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
         return { lat: parts[0], lng: parts[1] };
       }
+      // Return a default or random coordinate if parsing fails
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Coordinate',
+        description: `Could not parse "${loc.value}". Using a random location.`,
+      });
       return {
         lat: Math.random() * 180 - 90,
         lng: Math.random() * 360 - 180,
