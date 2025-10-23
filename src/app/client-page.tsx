@@ -29,9 +29,8 @@ export function ClientPage() {
     resolver: zodResolver(CalculatorSchema),
     defaultValues: {
       locations: [
-        { value: '40.7128, -74.0060' },
-        { value: '34.0522, -118.2437' },
-        { value: '41.8781, -87.6298' },
+        { value: '37.7749, -122.4194' },
+        { value: '37.7850, -122.4010' },
       ],
       droneCoverage: 100,
       overlap: 1.2,
@@ -58,7 +57,8 @@ export function ClientPage() {
 
     setLocationsCoords(coords);
 
-    const mockArea = Math.random() * 10000 + 5000;
+    // Set a mock area that will result in 5 drones with default parameters
+    const mockArea = 400;
 
     const dronesNeeded = Math.ceil(
       (mockArea * data.overlap) / data.droneCoverage
