@@ -72,7 +72,7 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form ref={formRef} action={dispatch} className="space-y-4">
+        <div action={dispatch} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="mapImage">Map Image (with obstacles)</Label>
             <div className="relative">
@@ -100,7 +100,7 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
               <AlertDescription>{state.errors._form[0]}</AlertDescription>
             </Alert>
           )}
-        </form>
+        </div>
 
         {state.data && (
           <div className="mt-6 space-y-4">
