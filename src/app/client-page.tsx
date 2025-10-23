@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -45,6 +45,15 @@ export function ClientPage() {
     },
   });
 
+  // This will only run on the client, after initial hydration
+  useEffect(() => {
+    // Set initial map data on client side to avoid hydration mismatch if Math.random was used server side
+    setMapData({
+      locations: defaultLocations,
+      drones: [],
+    });
+  }, []);
+
   function onSubmit(data: CalculatorFormValues) {
     const coords: Coordinates[] = data.locations
       .map((loc) => {
@@ -78,7 +87,7 @@ export function ClientPage() {
     
     setResults({ area: mockArea, drones: dronesNeeded });
 
-    // Generate random drone positions within the polygon for visualization
+    // Generate drone positions within the polygon for visualization
     const droneCoords = generateDroneCoordinates(coords, dronesNeeded);
     setMapData({ locations: coords, drones: droneCoords });
 
@@ -104,9 +113,9 @@ export function ClientPage() {
     return isInside;
   }
 
-  // Helper function to generate random coordinates for drones within the polygon
+  // Helper function to generate evenly distributed coordinates for drones within the polygon
   function generateDroneCoordinates(locations: Coordinates[], count: number): Coordinates[] {
-    if (locations.length < 3) return []; // Cannot form a polygon with less than 3 points
+    if (locations.length < 3 || count === 0) return [];
 
     const latitudes = locations.map(l => l.lat);
     const longitudes = locations.map(l => l.lng);
@@ -115,18 +124,32 @@ export function ClientPage() {
     const minLng = Math.min(...longitudes);
     const maxLng = Math.max(...longitudes);
 
-    const drones: Coordinates[] = [];
-    let attempts = 0;
-    while (drones.length < count && attempts < 1000) { // Limit attempts to prevent infinite loops
-      const randomLat = minLat + Math.random() * (maxLat - minLat);
-      const randomLng = minLng + Math.random() * (maxLng - minLng);
-      const randomPoint = { lat: randomLat, lng: randomLng };
-      
-      if (isPointInPolygon(randomPoint, locations)) {
-        drones.push(randomPoint);
+    const validPoints: Coordinates[] = [];
+    const gridDensity = Math.ceil(Math.sqrt(count) * 5); // Create a denser grid for more points
+
+    // Create a grid of points within the bounding box
+    for (let i = 0; i <= gridDensity; i++) {
+      for (let j = 0; j <= gridDensity; j++) {
+        const lat = minLat + (maxLat - minLat) * (i / gridDensity);
+        const lng = minLng + (maxLng - minLng) * (j / gridDensity);
+        const point = { lat, lng };
+
+        if (isPointInPolygon(point, locations)) {
+          validPoints.push(point);
+        }
       }
-      attempts++;
     }
+
+    if (validPoints.length === 0) return [];
+
+    // Select 'count' points from the valid grid points
+    const drones: Coordinates[] = [];
+    const step = Math.max(1, Math.floor(validPoints.length / count));
+    for (let i = 0; i < count; i++) {
+        const pointIndex = (i * step) % validPoints.length;
+        drones.push(validPoints[pointIndex]);
+    }
+    
     return drones;
   }
 
