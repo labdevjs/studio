@@ -7,6 +7,7 @@ import {
   CalculatorFormValues,
   CalculatorSchema,
   Coordinates,
+  MapData,
 } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import AiOptimizerCard from '@/components/ai-optimizer-card';
@@ -18,49 +19,54 @@ const DynamicMapDisplay = dynamic(() => import('@/components/map-display'), {
   ssr: false,
 });
 
+const defaultLocations: Coordinates[] = [
+    { lat: 40.7128, lng: -74.0060 }, // New York
+    { lat: 34.0522, lng: -118.2437 }, // Los Angeles
+    { lat: 41.8781, lng: -87.6298 }, // Chicago
+];
+
 export function ClientPage() {
   const [results, setResults] = useState<{ area: number; drones: number } | null>(
     null
   );
-  const [locationsCoords, setLocationsCoords] = useState<Coordinates[]>([
-    { lat: 40.7128, lng: -74.0060 }, // New York
-    { lat: 34.0522, lng: -118.2437 }, // Los Angeles
-    { lat: 41.8781, lng: -87.6298 }, // Chicago
-  ]);
+  const [mapData, setMapData] = useState<MapData>({
+    locations: defaultLocations,
+    drones: [],
+  });
+  
   const { toast } = useToast();
 
   const form = useForm<CalculatorFormValues>({
     resolver: zodResolver(CalculatorSchema),
     defaultValues: {
-      locations: [
-        { value: '40.7128, -74.0060' },
-        { value: '34.0522, -118.2437' },
-        { value: '41.8781, -87.6298' },
-      ],
+      locations: defaultLocations.map(loc => ({ value: `${loc.lat}, ${loc.lng}`})),
       droneCoverage: 100,
       overlap: 1.2,
     },
   });
 
   function onSubmit(data: CalculatorFormValues) {
-    const coords: Coordinates[] = data.locations.map((loc) => {
-      const parts = loc.value.split(',').map((s) => parseFloat(s.trim()));
-      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-        return { lat: parts[0], lng: parts[1] };
-      }
-      toast({
-        variant: 'destructive',
-        title: 'Invalid Coordinate',
-        description: `Could not parse "${loc.value}".`,
-      });
-      // Return a default coordinate if parsing fails, to avoid breaking the map
-      return {
-        lat: 0,
-        lng: 0,
-      };
-    });
+    const coords: Coordinates[] = data.locations
+      .map((loc) => {
+        const parts = loc.value.split(',').map((s) => parseFloat(s.trim()));
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          return { lat: parts[0], lng: parts[1] };
+        }
+        toast({
+          variant: 'destructive',
+          title: 'Invalid Coordinate',
+          description: `Could not parse "${loc.value}".`,
+        });
+        return null;
+      })
+      .filter((c): c is Coordinates => c !== null);
 
-    setLocationsCoords(coords.filter(c => c.lat !== 0)); // Filter out invalid coords for map display
+    if (coords.length < data.locations.length) {
+      // If some coordinates were invalid, don't proceed with calculation
+      setMapData({ locations: coords, drones: [] });
+      setResults(null);
+      return;
+    }
 
     // Set a mock area that will result in 5 drones with default parameters
     const mockArea = 400;
@@ -68,8 +74,12 @@ export function ClientPage() {
     const dronesNeeded = Math.ceil(
       (mockArea * data.overlap) / data.droneCoverage
     );
-
+    
     setResults({ area: mockArea, drones: dronesNeeded });
+
+    // Generate random drone positions within the polygon for visualization
+    const droneCoords = generateDroneCoordinates(coords, dronesNeeded);
+    setMapData({ locations: coords, drones: droneCoords });
 
     toast({
       title: 'Calculation Complete',
@@ -77,6 +87,27 @@ export function ClientPage() {
         2
       )} m².`,
     });
+  }
+
+  // Helper function to generate random coordinates for drones within the bounding box of the locations
+  function generateDroneCoordinates(locations: Coordinates[], count: number): Coordinates[] {
+    if (locations.length === 0) return [];
+
+    const latitudes = locations.map(l => l.lat);
+    const longitudes = locations.map(l => l.lng);
+    const minLat = Math.min(...latitudes);
+    const maxLat = Math.max(...latitudes);
+    const minLng = Math.min(...longitudes);
+    const maxLng = Math.max(...longitudes);
+
+    const drones: Coordinates[] = [];
+    for (let i = 0; i < count; i++) {
+      drones.push({
+        lat: minLat + Math.random() * (maxLat - minLat),
+        lng: minLng + Math.random() * (maxLng - minLng),
+      });
+    }
+    return drones;
   }
 
   return (
@@ -95,7 +126,7 @@ export function ClientPage() {
           />
         </div>
         <div className="lg:col-span-2 sticky top-20 h-[calc(100vh-6rem)]">
-          <DynamicMapDisplay locations={locationsCoords} />
+          <DynamicMapDisplay mapData={mapData} />
         </div>
       </div>
     </div>

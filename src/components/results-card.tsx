@@ -63,8 +63,7 @@ export default function ResultsCard({ results }: ResultsCardProps) {
           <div className="grid grid-cols-2 gap-4 text-center">
             <div className="p-4 bg-muted/50 rounded-lg">
               <p className="text-sm text-muted-foreground">Estimated Drones</p>
-              <p className="text-3xl font-bold font-headline flex items-center justify-center gap-2">
-                <Send className="h-7 w-7" />
+              <p className="text-3xl font-bold font-headline">
                 {results.drones}
               </p>
             </div>

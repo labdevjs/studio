@@ -14,3 +14,8 @@ export type Coordinates = {
   lat: number;
   lng: number;
 };
+
+export type MapData = {
+  locations: Coordinates[];
+  drones: Coordinates[];
+}

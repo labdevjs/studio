@@ -3,7 +3,9 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
-import type { Coordinates } from '@/lib/types';
+import type { MapData } from '@/lib/types';
+import ReactDOMServer from 'react-dom/server';
+import { Send } from 'lucide-react';
 
 // Fix for default marker icon issue with webpack
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -14,13 +16,22 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 
+// Custom icon for drones
+const droneIcon = L.divIcon({
+  html: ReactDOMServer.renderToString(<Send className="h-5 w-5 text-primary" />),
+  className: 'bg-transparent border-0',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+});
+
 interface MapDisplayProps {
-  locations: Coordinates[];
+  mapData: MapData;
 }
 
-export default function MapDisplay({ locations }: MapDisplayProps) {
+export default function MapDisplay({ mapData: { locations, drones } }: MapDisplayProps) {
   const mapRef = useRef<L.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
+  const markersRef = useRef<L.LayerGroup>(new L.LayerGroup());
 
   useEffect(() => {
     if (mapContainerRef.current && !mapRef.current) {
@@ -32,22 +43,21 @@ export default function MapDisplay({ locations }: MapDisplayProps) {
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
+
+      // Add the layer group for markers to the map
+      markersRef.current.addTo(map);
     }
 
     const map = mapRef.current;
     if (map) {
-      // Clear existing markers
-      map.eachLayer((layer) => {
-        if (layer instanceof L.Marker) {
-          map.removeLayer(layer);
-        }
-      });
-      
-      // Add new markers
+      // Clear existing markers and polygons
+      markersRef.current.clearLayers();
+
+      // Add location markers and polygon
       if (locations.length > 0) {
         locations.forEach((loc, index) => {
           L.marker([loc.lat, loc.lng])
-            .addTo(map)
+            .addTo(markersRef.current)
             .bindPopup(
               `Location ${index + 1} <br /> Lat: ${loc.lat.toFixed(
                 4
@@ -55,16 +65,32 @@ export default function MapDisplay({ locations }: MapDisplayProps) {
             );
         });
 
+        if (locations.length > 1) {
+            const polygon = L.polygon(locations.map(loc => [loc.lat, loc.lng]), { color: 'blue' });
+            polygon.addTo(markersRef.current);
+        }
+
         // Fit bounds to markers
         const bounds = new L.LatLngBounds(
           locations.map((loc) => [loc.lat, loc.lng])
         );
-        map.fitBounds(bounds, { padding: [50, 50] });
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
       }
+      
+      // Add drone markers
+      if (drones && drones.length > 0) {
+          drones.forEach((drone, index) => {
+              L.marker([drone.lat, drone.lng], { icon: droneIcon })
+                .addTo(markersRef.current)
+                .bindPopup(`Drone ${index + 1}`);
+          });
+      }
+
     }
 
-    // No cleanup function needed for this setup to avoid re-initialization issues.
-  }, [locations]);
+  }, [locations, drones]);
 
   return (
     <div
