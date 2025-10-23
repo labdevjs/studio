@@ -20,9 +20,9 @@ const DynamicMapDisplay = dynamic(() => import('@/components/map-display'), {
 });
 
 const defaultLocations: Coordinates[] = [
-    { lat: 40.7128, lng: -74.0060 }, // New York
-    { lat: 34.0522, lng: -118.2437 }, // Los Angeles
-    { lat: 41.8781, lng: -87.6298 }, // Chicago
+    { lat: 40.785091, lng: -73.968285 }, // Central Park - Jacqueline Kennedy Onassis Reservoir
+    { lat: 40.776927, lng: -73.971875 }, // Central Park - The Lake
+    { lat: 40.7688, lng: -73.9818 }, // Central Park - Wollman Rink
 ];
 
 export function ClientPage() {
@@ -68,8 +68,9 @@ export function ClientPage() {
       return;
     }
 
-    // Set a mock area that will result in 5 drones with default parameters
-    const mockArea = 400;
+    // A real implementation would calculate the area of the polygon.
+    // For this demo, we'll use a mock area.
+    const mockArea = 500000; // Mock area in square meters
 
     const dronesNeeded = Math.ceil(
       (mockArea * data.overlap) / data.droneCoverage
