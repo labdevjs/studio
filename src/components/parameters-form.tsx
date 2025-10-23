@@ -18,10 +18,10 @@ export default function ParametersForm({ formControl }: ParametersFormProps) {
       <CardHeader>
         <CardTitle className="font-headline text-lg flex items-center gap-2">
           <SlidersHorizontal className="text-primary" />
-          Coverage Parameters
+          Parámetros de Cobertura
         </CardTitle>
         <CardDescription>
-          Adjust the drone and coverage settings for the calculation.
+          Ajusta la configuración del dron y la cobertura para el cálculo.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 pt-2">
@@ -30,12 +30,12 @@ export default function ParametersForm({ formControl }: ParametersFormProps) {
           name="droneCoverage"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Drone Coverage Area (m²)</FormLabel>
+              <FormLabel>Área de Cobertura del Dron (m²)</FormLabel>
               <FormControl>
                 <Input type="number" {...field} onChange={e => field.onChange(e.target.valueAsNumber)} />
               </FormControl>
               <FormDescription>
-                The area a single drone can cover.
+                El área que un solo dron puede cubrir.
               </FormDescription>
             </FormItem>
           )}
@@ -45,7 +45,7 @@ export default function ParametersForm({ formControl }: ParametersFormProps) {
           name="overlap"
           render={({ field: { value, onChange } }) => (
             <FormItem>
-              <FormLabel>Overlap Factor ({value?.toFixed(2)}x)</FormLabel>
+              <FormLabel>Factor de Superposición ({value?.toFixed(2)}x)</FormLabel>
               <FormControl>
                 <Slider
                   min={1}
@@ -56,7 +56,7 @@ export default function ParametersForm({ formControl }: ParametersFormProps) {
                 />
               </FormControl>
               <FormDescription>
-                The overlap between adjacent drone coverage areas.
+                La superposición entre áreas de cobertura de drones adyacentes.
               </FormDescription>
             </FormItem>
           )}

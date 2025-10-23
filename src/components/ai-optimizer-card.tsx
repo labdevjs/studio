@@ -24,12 +24,12 @@ function SubmitButton() {
       {pending ? (
         <>
           <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-          Optimizing...
+          Optimizando...
         </>
       ) : (
         <>
           <Bot className="mr-2 h-4 w-4" />
-          Generate Optimal Path
+          Generar Ruta Óptima
         </>
       )}
     </Button>
@@ -45,7 +45,7 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
   useEffect(() => {
     if (state.message && !state.errors) {
       toast({
-        title: 'AI Optimizer',
+        title: 'Optimizador con IA',
         description: state.message,
       });
       if (!state.data) {
@@ -54,7 +54,7 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
     } else if (state.message && state.errors) {
        toast({
         variant: 'destructive',
-        title: 'AI Optimizer Error',
+        title: 'Error del Optimizador con IA',
         description: state.message,
       });
     }
@@ -65,16 +65,16 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
       <CardHeader>
         <CardTitle className="font-headline text-lg flex items-center gap-2">
           <Bot className="text-primary" />
-          AI-Powered Path Optimizer
+          Optimizador de Ruta con IA
         </CardTitle>
         <CardDescription>
-          Upload a map image to estimate optimal drone flight paths.
+          Sube una imagen del mapa para estimar las rutas de vuelo óptimas para los drones.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form ref={formRef} action={dispatch} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="mapImage">Map Image (with obstacles)</Label>
+            <Label htmlFor="mapImage">Imagen del Mapa (con obstáculos)</Label>
             <div className="relative">
                 <Input id="mapImage" name="mapImage" type="file" accept="image/*" className="pl-12" />
                 <Upload className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -86,7 +86,7 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
             <Input name="overlapFactor" defaultValue={defaultOverlapFactor} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="corridorWidth">Flight Corridor Width (m)</Label>
+            <Label htmlFor="corridorWidth">Ancho del Corredor de Vuelo (m)</Label>
             <Input id="corridorWidth" name="corridorWidth" type="number" defaultValue="50" />
             {state.errors?.corridorWidth && <p className="text-sm text-destructive">{state.errors.corridorWidth[0]}</p>}
           </div>
@@ -105,13 +105,13 @@ export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFa
         {state.data && (
           <div className="mt-6 space-y-4">
              <Separator />
-            <h3 className="font-headline font-semibold">AI Results</h3>
+            <h3 className="font-headline font-semibold">Resultados de la IA</h3>
             <Alert>
               <Bot className="h-4 w-4" />
-              <AlertTitle>Estimated Flight Paths</AlertTitle>
+              <AlertTitle>Rutas de Vuelo Estimadas</AlertTitle>
               <AlertDescription>
                 <p className="whitespace-pre-wrap">{state.data.estimatedFlightPaths}</p>
-                <p className="mt-2 font-semibold">Drones Required: {state.data.numberOfDrones}</p>
+                <p className="mt-2 font-semibold">Drones Requeridos: {state.data.numberOfDrones}</p>
               </AlertDescription>
             </Alert>
           </div>

@@ -54,8 +54,8 @@ export function ClientPage() {
         }
         toast({
           variant: 'destructive',
-          title: 'Invalid Coordinate',
-          description: `Could not parse "${loc.value}".`,
+          title: 'Coordenada no válida',
+          description: `No se pudo interpretar "${loc.value}".`,
         });
         return null;
       })
@@ -70,7 +70,7 @@ export function ClientPage() {
 
     // A real implementation would calculate the area of the polygon.
     // For this demo, we'll use a mock area.
-    const mockArea = 500000; // Mock area in square meters
+    const mockArea = 500; // Mock area in square meters
 
     const dronesNeeded = Math.ceil(
       (mockArea * data.overlap) / data.droneCoverage
@@ -83,8 +83,8 @@ export function ClientPage() {
     setMapData({ locations: coords, drones: droneCoords });
 
     toast({
-      title: 'Calculation Complete',
-      description: `Estimated ${dronesNeeded} drones needed to cover an area of ${mockArea.toFixed(
+      title: 'Cálculo completado',
+      description: `Se estiman ${dronesNeeded} drones necesarios para cubrir un área de ${mockArea.toFixed(
         2
       )} m².`,
     });

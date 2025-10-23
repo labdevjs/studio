@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileDown, Star, Send } from 'lucide-react';
+import { FileDown, Star } from 'lucide-react';
 import { Separator } from './ui/separator';
-import { Skeleton } from './ui/skeleton';
 
 interface ResultsCardProps {
   results: { area: number; drones: number } | null;
@@ -17,7 +16,7 @@ function StarRating() {
 
   return (
     <div className="flex items-center gap-2">
-        <p className="text-sm text-muted-foreground">Rate this calculation:</p>
+        <p className="text-sm text-muted-foreground">Valora este cálculo:</p>
         <div className="flex">
             {[...Array(5)].map((_, index) => {
             const starValue = index + 1;
@@ -29,7 +28,7 @@ function StarRating() {
                 onClick={() => setRating(starValue)}
                 onMouseEnter={() => setHover(starValue)}
                 onMouseLeave={() => setHover(rating)}
-                aria-label={`Rate ${starValue} out of 5 stars`}
+                aria-label={`Calificar con ${starValue} de 5 estrellas`}
                 >
                 <Star
                     className={`h-5 w-5 cursor-pointer transition-colors ${
@@ -47,34 +46,34 @@ function StarRating() {
 export default function ResultsCard({ results }: ResultsCardProps) {
   const handleGenerateReport = () => {
     // Placeholder for PDF generation logic
-    alert('PDF report generation is not implemented yet.');
+    alert('La generación de informes en PDF aún no está implementada.');
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-lg">Calculation Results</CardTitle>
+        <CardTitle className="font-headline text-lg">Resultados del Cálculo</CardTitle>
         <CardDescription>
-          Based on the provided locations and parameters.
+          Basado en las ubicaciones y parámetros proporcionados.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {results ? (
           <div className="grid grid-cols-2 gap-4 text-center">
             <div className="p-4 bg-muted/50 rounded-lg">
-              <p className="text-sm text-muted-foreground">Estimated Drones</p>
+              <p className="text-sm text-muted-foreground">Drones Estimados</p>
               <p className="text-3xl font-bold font-headline">
                 {results.drones}
               </p>
             </div>
             <div className="p-4 bg-muted/50 rounded-lg">
-              <p className="text-sm text-muted-foreground">Total Area</p>
+              <p className="text-sm text-muted-foreground">Área Total</p>
               <p className="text-3xl font-bold font-headline">{results.area.toLocaleString(undefined, { maximumFractionDigits: 0 })} m²</p>
             </div>
           </div>
         ) : (
           <div className="text-center text-muted-foreground py-8">
-            <p>Your results will appear here after calculation.</p>
+            <p>Tus resultados aparecerán aquí después del cálculo.</p>
           </div>
         )}
         
@@ -85,7 +84,7 @@ export default function ResultsCard({ results }: ResultsCardProps) {
               <StarRating />
               <Button onClick={handleGenerateReport} variant="secondary">
                 <FileDown className="mr-2 h-4 w-4" />
-                Generate Report
+                Generar Reporte
               </Button>
             </div>
           </>

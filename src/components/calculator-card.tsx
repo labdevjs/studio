@@ -20,7 +20,7 @@ export default function CalculatorCard({ results }: CalculatorCardProps) {
       <ParametersForm formControl={control} />
       <Button type="submit" className="w-full font-bold">
         <MapIcon className="mr-2 h-4 w-4" />
-        Calculate Coverage
+        Calcular Cobertura
       </Button>
       <ResultsCard results={results} />
     </div>

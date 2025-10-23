@@ -9,10 +9,10 @@ const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/web
 const schema = z.object({
   mapImage: z
     .instanceof(File)
-    .refine((file) => file.size <= MAX_FILE_SIZE, `Max image size is 5MB.`)
+    .refine((file) => file.size <= MAX_FILE_SIZE, `El tamaño máximo de la imagen es 5MB.`)
     .refine(
       (file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
-      'Only .jpg, .jpeg, .png and .webp formats are supported.'
+      'Solo se admiten los formatos .jpg, .jpeg, .png y .webp.'
     ),
   droneCoverageArea: z.coerce.number().min(1),
   overlapFactor: z.coerce.number().min(0),
@@ -50,7 +50,7 @@ export async function generateOptimalPath(
 
   if (!validatedFields.success) {
     return {
-      message: 'Validation failed. Please check your inputs.',
+      message: 'La validación falló. Por favor, revisa tus entradas.',
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
@@ -66,14 +66,14 @@ export async function generateOptimalPath(
     });
 
     return {
-      message: 'Optimal path generated successfully.',
+      message: 'Ruta óptima generada con éxito.',
       data: result,
     };
   } catch (error) {
-    console.error('Error generating optimal path:', error);
+    console.error('Error generando la ruta óptima:', error);
     return {
-      message: 'An unexpected error occurred.',
-      errors: { _form: ['Failed to generate optimal path. Please try again.'] },
+      message: 'Ocurrió un error inesperado.',
+      errors: { _form: ['No se pudo generar la ruta óptima. Por favor, inténtalo de nuevo.'] },
     };
   }
 }

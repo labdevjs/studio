@@ -23,10 +23,10 @@ export default function LocationForm({ formControl }: LocationFormProps) {
       <CardHeader>
         <CardTitle className="font-headline text-lg flex items-center gap-2">
           <MapPin className="text-primary" />
-          Coverage Area Locations
+          Ubicaciones del Área de Cobertura
         </CardTitle>
         <CardDescription>
-          Enter 1 to 3 locations as "lat, long".
+          Introduce de 1 a 3 ubicaciones como "lat, long".
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -39,7 +39,7 @@ export default function LocationForm({ formControl }: LocationFormProps) {
               <FormItem>
                 <div className="flex items-center gap-2">
                   <FormControl>
-                    <Input placeholder={`Location ${index + 1}`} {...field} />
+                    <Input placeholder={`Ubicación ${index + 1}`} {...field} />
                   </FormControl>
                   {fields.length > 1 && (
                     <Button
@@ -47,7 +47,7 @@ export default function LocationForm({ formControl }: LocationFormProps) {
                       variant="ghost"
                       size="icon"
                       onClick={() => remove(index)}
-                      aria-label="Remove location"
+                      aria-label="Eliminar ubicación"
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
@@ -66,7 +66,7 @@ export default function LocationForm({ formControl }: LocationFormProps) {
           disabled={fields.length >= 3}
         >
           <PlusCircle className="mr-2 h-4 w-4" />
-          Add Location
+          Añadir Ubicación
         </Button>
       </CardContent>
     </Card>

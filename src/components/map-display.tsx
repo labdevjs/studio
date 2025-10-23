@@ -59,7 +59,7 @@ export default function MapDisplay({ mapData: { locations, drones } }: MapDispla
           L.marker([loc.lat, loc.lng])
             .addTo(markersRef.current)
             .bindPopup(
-              `Location ${index + 1} <br /> Lat: ${loc.lat.toFixed(
+              `Ubicación ${index + 1} <br /> Lat: ${loc.lat.toFixed(
                 4
               )}, Lng: ${loc.lng.toFixed(4)}`
             );
@@ -84,7 +84,7 @@ export default function MapDisplay({ mapData: { locations, drones } }: MapDispla
           drones.forEach((drone, index) => {
               L.marker([drone.lat, drone.lng], { icon: droneIcon })
                 .addTo(markersRef.current)
-                .bindPopup(`Drone ${index + 1}`);
+                .bindPopup(`Dron ${index + 1}`);
           });
       }
 
