@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef } from 'react';
 import { generateOptimalPath, FormState } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -8,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Bot, LoaderCircle, Terminal, Upload } from 'lucide-react';
-import { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
@@ -38,7 +38,7 @@ function SubmitButton() {
 
 export default function AiOptimizerCard({ defaultDroneCoverage, defaultOverlapFactor }: AiOptimizerCardProps) {
   const initialState: FormState = { message: '', errors: {} };
-  const [state, dispatch] = useFormState(generateOptimalPath, initialState);
+  const [state, dispatch] = useActionState(generateOptimalPath, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
