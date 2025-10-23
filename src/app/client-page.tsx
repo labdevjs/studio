@@ -22,16 +22,20 @@ export function ClientPage() {
   const [results, setResults] = useState<{ area: number; drones: number } | null>(
     null
   );
-  const [locationsCoords, setLocationsCoords] = useState<Coordinates[]>([]);
+  const [locationsCoords, setLocationsCoords] = useState<Coordinates[]>([
+    { lat: 40.7128, lng: -74.0060 }, // New York
+    { lat: 34.0522, lng: -118.2437 }, // Los Angeles
+    { lat: 41.8781, lng: -87.6298 }, // Chicago
+  ]);
   const { toast } = useToast();
 
   const form = useForm<CalculatorFormValues>({
     resolver: zodResolver(CalculatorSchema),
     defaultValues: {
       locations: [
-        { value: '37.7749, -122.4194' },
-        { value: '37.7850, -122.4010' },
-        { value: '37.7699, -122.4334' },
+        { value: '40.7128, -74.0060' },
+        { value: '34.0522, -118.2437' },
+        { value: '41.8781, -87.6298' },
       ],
       droneCoverage: 100,
       overlap: 1.2,
@@ -44,19 +48,19 @@ export function ClientPage() {
       if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
         return { lat: parts[0], lng: parts[1] };
       }
-      // Return a default or random coordinate if parsing fails
       toast({
         variant: 'destructive',
         title: 'Invalid Coordinate',
-        description: `Could not parse "${loc.value}". Using a random location.`,
+        description: `Could not parse "${loc.value}".`,
       });
+      // Return a default coordinate if parsing fails, to avoid breaking the map
       return {
-        lat: Math.random() * 180 - 90,
-        lng: Math.random() * 360 - 180,
+        lat: 0,
+        lng: 0,
       };
     });
 
-    setLocationsCoords(coords);
+    setLocationsCoords(coords.filter(c => c.lat !== 0)); // Filter out invalid coords for map display
 
     // Set a mock area that will result in 5 drones with default parameters
     const mockArea = 400;
@@ -90,7 +94,7 @@ export function ClientPage() {
             defaultOverlapFactor={form.getValues('overlap')}
           />
         </div>
-        <div className="lg:col-span-2 space-y-8 sticky top-20">
+        <div className="lg:col-span-2 sticky top-20 h-[calc(100vh-6rem)]">
           <DynamicMapDisplay locations={locationsCoords} />
         </div>
       </div>

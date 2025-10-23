@@ -63,20 +63,13 @@ export default function MapDisplay({ locations }: MapDisplayProps) {
       }
     }
 
-    // Cleanup on component unmount
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-    };
+    // No cleanup function needed for this setup to avoid re-initialization issues.
   }, [locations]);
 
   return (
     <div
       ref={mapContainerRef}
-      className="h-[calc(100vh-20rem)] w-full rounded-lg overflow-hidden border shadow-md"
-      style={{ height: '100%', width: '100%' }}
+      className="h-full w-full rounded-lg overflow-hidden border shadow-md"
     />
   );
 }
