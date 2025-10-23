@@ -36,7 +36,7 @@ export default function MapDisplay({ locations }: MapDisplayProps) {
   const zoom = locations.length > 0 ? 5 : 2;
 
   return (
-    <div className="h-96 w-full rounded-lg overflow-hidden border shadow-md">
+    <div className="h-[calc(100vh-20rem)] w-full rounded-lg overflow-hidden border shadow-md">
       <MapContainer center={center} zoom={zoom} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
