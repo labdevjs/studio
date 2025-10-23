@@ -1,9 +1,10 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import type { Coordinates } from '@/lib/types';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { useEffect } from 'react';
 
 // Fix for default marker icon issue with webpack
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -13,22 +14,25 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 
-
 interface MapDisplayProps {
   locations: Coordinates[];
 }
 
+function MapUpdater({ locations }: { locations: Coordinates[] }) {
+    const map = useMap();
+    useEffect(() => {
+        if (locations.length > 0) {
+            const bounds = new L.LatLngBounds(locations.map(loc => [loc.lat, loc.lng]));
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    }, [locations, map]);
+
+    return null;
+}
+
 export default function MapDisplay({ locations }: MapDisplayProps) {
   const defaultCenter: [number, number] = [40.7128, -74.006];
-  
-  // Calculate center of locations
-  const center: [number, number] = locations.length > 0
-    ? locations.reduce((acc, loc) => ([
-        acc[0] + loc.lat / locations.length,
-        acc[1] + loc.lng / locations.length,
-      ]), [0, 0] as [number, number])
-    : defaultCenter;
-
+  const center: [number, number] = locations.length > 0 ? [locations[0].lat, locations[0].lng] : defaultCenter;
   const zoom = locations.length > 0 ? 5 : 2;
 
   return (
@@ -45,6 +49,7 @@ export default function MapDisplay({ locations }: MapDisplayProps) {
             </Popup>
           </Marker>
         ))}
+        <MapUpdater locations={locations} />
       </MapContainer>
     </div>
   );

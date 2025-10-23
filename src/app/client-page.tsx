@@ -1,33 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   CalculatorFormValues,
   CalculatorSchema,
   Coordinates,
 } from '@/lib/types';
-
-import { Form } from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-
-import LocationForm from '@/components/location-form';
-import ParametersForm from '@/components/parameters-form';
-import ResultsCard from '@/components/results-card';
 import AiOptimizerCard from '@/components/ai-optimizer-card';
 import { useToast } from '@/hooks/use-toast';
-import { Map as MapIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import CalculatorCard from '@/components/calculator-card';
 
 const DynamicMapDisplay = dynamic(() => import('@/components/map-display'), {
-  ssr: false
+  ssr: false,
 });
 
-
 export function ClientPage() {
-  const [results, setResults] = useState<{ area: number; drones: number } | null>(null);
+  const [results, setResults] = useState<{ area: number; drones: number } | null>(
+    null
+  );
   const [locationsCoords, setLocationsCoords] = useState<Coordinates[]>([]);
   const { toast } = useToast();
 
@@ -41,23 +35,21 @@ export function ClientPage() {
   });
 
   function onSubmit(data: CalculatorFormValues) {
-    // This is a simplified simulation of geocoding and area calculation
     const coords: Coordinates[] = data.locations.map((loc) => {
-      const parts = loc.value.split(',').map(s => parseFloat(s.trim()));
-      // Basic validation
+      const parts = loc.value.split(',').map((s) => parseFloat(s.trim()));
       if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
         return { lat: parts[0], lng: parts[1] };
       }
-      // Fallback for non-coord strings - use random coords for demo
-      return { lat: Math.random() * 180 - 90, lng: Math.random() * 360 - 180 };
+      return {
+        lat: Math.random() * 180 - 90,
+        lng: Math.random() * 360 - 180,
+      };
     });
 
     setLocationsCoords(coords);
 
-    // Placeholder for area calculation (e.g., using Turf.js)
-    // For now, a mock calculation
     const mockArea = Math.random() * 10000 + 5000;
-    
+
     const dronesNeeded = Math.ceil(
       (mockArea * data.overlap) / data.droneCoverage
     );
@@ -66,33 +58,29 @@ export function ClientPage() {
 
     toast({
       title: 'Calculation Complete',
-      description: `Estimated ${dronesNeeded} drones needed to cover an area of ${mockArea.toFixed(2)} m².`,
+      description: `Estimated ${dronesNeeded} drones needed to cover an area of ${mockArea.toFixed(
+        2
+      )} m².`,
     });
   }
-  
+
   return (
     <div className="container mx-auto p-4 md:p-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         <div className="lg:col-span-1 space-y-6">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <LocationForm formControl={form.control} />
-                <ParametersForm formControl={form.control} />
-                <Button type="submit" className="w-full font-bold">
-                  <MapIcon className="mr-2 h-4 w-4" />
-                  Calculate Coverage
-                </Button>
-              </form>
-            </Form>
+          <FormProvider {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <CalculatorCard results={results} />
+            </form>
+          </FormProvider>
           <Separator />
-          <AiOptimizerCard 
-            defaultDroneCoverage={form.getValues('droneCoverage')} 
+          <AiOptimizerCard
+            defaultDroneCoverage={form.getValues('droneCoverage')}
             defaultOverlapFactor={form.getValues('overlap')}
           />
         </div>
         <div className="lg:col-span-2 space-y-8 sticky top-20">
           <DynamicMapDisplay locations={locationsCoords} />
-          <ResultsCard results={results} />
         </div>
       </div>
     </div>
